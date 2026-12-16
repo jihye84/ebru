@@ -130,6 +130,7 @@ canvas.pull{cursor:crosshair}
 @media (max-width:420px){.pat i{display:none}}
 
 /* ---------- 물감 ---------- */
+.side{display:contents}
 .colors{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;justify-items:center}
 .pig{width:var(--dot);height:var(--dot);border-radius:50%;position:relative;box-shadow:inset 0 -3px 6px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.18);transition:transform .15s}
 .pig:hover{transform:scale(1.08)}
@@ -164,10 +165,13 @@ canvas.pull{cursor:crosshair}
 /* ---------- 가로(태블릿·데스크톱·가로폰) ---------- */
 @media (min-width:600px) and (min-aspect-ratio:5/4){
   main{
-    grid-template-areas:"patterns stage colors" "tools stage colors" "tools actions colors";
+    grid-template-areas:"sideL stage sideR" "sideL actions sideR";
     grid-template-columns:auto minmax(0,1fr) auto;
-    grid-template-rows:auto minmax(0,1fr) auto;
+    grid-template-rows:minmax(0,1fr) auto;
   }
+  /* 양옆 조작판은 아래쪽(아이들 손이 닿는 높이)에 붙이기 */
+  .side{display:flex;flex-direction:column;justify-content:flex-end;gap:var(--gap);min-height:0}
+  .sideL{grid-area:sideL}.sideR{grid-area:sideR}
   .tools{flex-direction:column;align-items:stretch;justify-content:flex-start;width:clamp(76px,8.5vw,104px)}
   .toolset{grid-template-columns:1fr;flex:0 0 auto}
   .patterns{grid-template-columns:1fr;width:clamp(76px,8.5vw,104px);padding:6px}
@@ -183,11 +187,27 @@ canvas.pull{cursor:crosshair}
   .colors{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (min-width:600px) and (min-aspect-ratio:5/4) and (max-height:640px){
-  main{grid-template-areas:"tools patterns colors" "tools stage colors" "tools actions colors"}
+  main{grid-template-areas:"tools stage sideR" "tools patterns sideR" "tools actions sideR";grid-template-rows:minmax(0,1fr) auto auto}
+  .sideL{display:contents}
+  .tools{align-self:end}
   .patterns{grid-template-columns:repeat(5,minmax(0,1fr));width:auto;padding:4px}
   .patterns .head{display:none}
   .pat{min-height:34px}
   .pat i{display:block}
+}
+/* 전자칠판·큰 TV: 아이들 손가락에 맞게 조작판을 조금 크게 */
+@media (min-width:1600px) and (min-height:900px) and (min-aspect-ratio:5/4){
+  :root{--dot:48px}
+  .tools,.patterns{width:128px}
+  .tool small{font-size:14px}
+  .tool svg.i{width:26px;height:26px}
+  .pat{min-height:56px}
+  .pat b{font-size:17px}
+  .colors{gap:12px 10px;padding:14px}
+  .size{padding:12px 10px}
+  .abtn{height:56px;font-size:17px;padding:0 18px;border-radius:14px}
+  .abtn.primary{padding:0 26px}
+  .abtn svg.i{width:24px;height:24px}
 }
 /* 낮은 화면(가로폰 등): 더 압축 */
 @media (max-height:520px){
@@ -278,6 +298,7 @@ kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--ink-10);border
       </div>
     </div>
 
+    <div class="side sideL">
     <div class="patterns" id="presets" role="group" aria-label="전통 기법"><div class="head">전통 기법</div></div>
 
     <div class="tools">
@@ -288,7 +309,11 @@ kbd{font-family:var(--sans);font-size:11px;border:1px solid var(--ink-10);border
       </label>
     </div>
 
+    </div>
+
+    <div class="side sideR">
     <div class="colors" id="colors" role="radiogroup" aria-label="물감"><div class="head">물감</div></div>
+    </div>
 
     <div class="actions">
       <div class="status" id="status"></div>
